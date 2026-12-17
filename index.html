@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/style.css?v=20261220">
+    <link rel="stylesheet" href="assets/css/style.css?v=20261221">
 </head>
 <body>
 
@@ -274,7 +274,7 @@
     //   when      date, written like the News list ('2025.10')
     //   where     optional place ('Honolulu, USA')
     //   icon      optional symbol for what the city is known for, shown large before the place: an emoji
-    //             (New Orleans: jazz) or the name of a drawing in SYMBOLS below ('opera' for Sydney)
+    //             (New Orleans: jazz) or the name of a drawing in SYMBOLS below ('opera' for Sydney, 'tower' for Seoul)
     //   top       true for a top international conference (NeurIPS, CVPR, ICCV, …): adds the badge
     //   note      optional line under the title
     //   photos    { src, thumb, caption } — src opens full size, thumb (optional, smaller file) is what the
@@ -294,6 +294,8 @@
     const EVENTS = [
         { id: 'neurips-2026', title: 'NeurIPS 2026', when: '2026.12', where: 'Sydney, Australia', icon: 'opera', top: true, featured: 4,
           photos: shots('neurips-2026', 14, { 1: 'Presenting DeltaDirect', 2: 'DeltaDirect poster', 3: 'At a restaurant with Hyuntak', 4: 'Darling Harbour' }) },
+        { id: 'icml-2026', title: 'ICML 2026', when: '2026.07', where: 'Seoul, Korea', icon: 'tower', top: true,
+          photos: shots('icml-2026', 10, { 1: 'With Chanyong and Hyuntak', 2: 'At the poster', 3: 'With friends from NTU', 4: 'With Been Kim', 5: 'Ewha Womans University', 6: 'With Minji Kim' }) },
         { id: 'neurips-2025', title: 'NeurIPS 2025', when: '2025.12', top: true, photos: [] },
         { id: 'iccv-2025',    title: 'ICCV 2025',    when: '2025.10', top: true, photos: [] },
         { id: 'cvpr-2025', title: 'CVPR 2025', when: '2025.06', where: 'Nashville, USA', icon: '🎸', top: true, featured: 4,
@@ -319,6 +321,7 @@
         ];
         // City symbols that have no emoji, drawn in the same hand.
         const SYMBOLS = {
+            tower: '<svg class="city-art" viewBox="0 0 48 30" aria-hidden="true"><path class="sea" d="M1 28 H47"/><path class="hill" d="M3 25.5 Q13 14.5 24 16 Q35 14.5 45 25.5 Z"/><path class="base" d="M22.4 17 L23.2 8.5 H24.8 L25.6 17 Z"/><rect class="sail" x="20.2" y="5.6" width="7.6" height="3.6" rx="1.4"/><path class="mast" d="M24 5.6 V1"/></svg>',
             opera: '<svg class="city-art" viewBox="0 0 48 30" aria-hidden="true"><path class="sea" d="M1 28 H47"/><path class="sail" d="M5 22.5 Q6 15.5 12 12.5 Q10.5 17.5 11.5 22.5 Z"/><path class="sail" d="M10.5 22.5 Q12.5 10.5 22 5.5 Q19.5 13.5 21 22.5 Z"/><path class="sail" d="M19.5 22.5 Q22 7.5 34 2 Q30 12.5 31.5 22.5 Z"/><path class="sail" d="M30 22.5 Q32 12.5 41 9 Q38.5 15.5 40 22.5 Z"/><path class="base" d="M2.5 22.5 H45 L43 25.5 H4.5 Z"/></svg>',
         };
         const plural = (n) => `${n} photo${n > 1 ? 's' : ''}`;
