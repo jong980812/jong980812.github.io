@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/style.css?v=20261217">
+    <link rel="stylesheet" href="assets/css/style.css?v=20261218">
 </head>
 <body>
 
@@ -68,6 +68,8 @@
     //   title     name of the conference or event
     //   when      date, written like the News list ('2025.10')
     //   where     optional place ('Honolulu, USA')
+    //   icon      optional emoji for what the city is known for (New Orleans: jazz), shown before the place
+    //   top       true for a top international conference (NeurIPS, CVPR, ICCV, …): adds the badge
     //   note      optional line under the title
     //   photos    { src, thumb, caption } — src opens full size, thumb (optional, smaller file) is what the
     //             page shows. For a folder of numbered files use shots(id, how many, captions):
@@ -83,18 +85,20 @@
         return { src: `assets/img/photos/${id}/${f}.jpg`, thumb: `assets/img/photos/${id}/thumbs/${f}.jpg`, caption: captions[i + 1] };
     });
     const EVENTS = [
-        { id: 'neurips-2026', title: 'NeurIPS 2026', when: '2026.12', photos: [] },
-        { id: 'neurips-2025', title: 'NeurIPS 2025', when: '2025.12', photos: [] },
-        { id: 'iccv-2025',    title: 'ICCV 2025',    when: '2025.10', photos: [] },
-        { id: 'kccv-2024', title: 'KCCV 2024', when: '2024.08', where: 'Busan, Korea',
+        { id: 'neurips-2026', title: 'NeurIPS 2026', when: '2026.12', top: true, photos: [] },
+        { id: 'neurips-2025', title: 'NeurIPS 2025', when: '2025.12', top: true, photos: [] },
+        { id: 'iccv-2025',    title: 'ICCV 2025',    when: '2025.10', top: true, photos: [] },
+        { id: 'cvpr-2025', title: 'CVPR 2025', when: '2025.06', where: 'Nashville, USA', icon: '🎸', top: true, featured: 4,
+          photos: shots('cvpr-2025', 17, { 1: 'Presenting PCBEAR', 2: 'PCBEAR poster' }) },
+        { id: 'kccv-2024', title: 'KCCV 2024', when: '2024.08', where: 'Busan, Korea', icon: '🌊',
           photos: shots('kccv-2024', 3, { 1: 'CAST poster session', 2: 'CAST oral presentation', 3: 'Group photo' }) },
         { id: 'xaic-2024', title: 'XAI Workshop, KCC 2024', when: '2024.06',
           photos: shots('xaic-2024', 3, { 1: 'Best Paper Award', 2: 'Presenting at the workshop', 3: 'Award ceremony' }) },
-        { id: 'ipiu-2024', title: 'IPIU 2024', when: '2024.01', where: 'Jeju, Korea',
+        { id: 'ipiu-2024', title: 'IPIU 2024', when: '2024.01', where: 'Jeju, Korea', icon: '🍊',
           photos: shots('ipiu-2024', 3, { 1: 'Keynote session', 2: 'Jeju', 3: 'Poster session' }) },
         { id: 'khu-ai-2023', title: 'KHU AI Conference 2023', when: '2023.12', where: 'Kyung Hee University',
           photos: shots('khu-ai-2023', 3, { 1: 'B-CAST talk', 2: 'CAST poster', 3: 'Poster session' }) },
-        { id: 'neurips-2023', title: 'NeurIPS 2023', when: '2023.12', where: 'New Orleans, USA',
+        { id: 'neurips-2023', title: 'NeurIPS 2023', when: '2023.12', where: 'New Orleans, USA', icon: '🎷', top: true,
           photos: shots('neurips-2023', 14, { 1: 'CAST poster' }) },
     ];
 
@@ -147,7 +151,11 @@
             box.id = ev.id;
 
             const head = el('header', 'event-head');
-            head.append(el('h2', '', ev.title), el('span', 'count', [ev.where, ev.when, n ? plural(n) : 'coming soon'].filter(Boolean).join(' · ')));
+            const name = el('div', 'event-name');
+            name.append(el('h2', '', ev.title));
+            if (ev.top) name.append(el('span', 'tier', 'Top international conference'));
+            const place = ev.where && (ev.icon ? `${ev.icon} ${ev.where}` : ev.where);
+            head.append(name, el('span', 'count', [place, ev.when, n ? plural(n) : 'coming soon'].filter(Boolean).join(' · ')));
             box.append(head);
             if (ev.note) box.append(el('p', 'event-note', ev.note));
 
