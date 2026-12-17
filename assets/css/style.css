@@ -430,63 +430,57 @@ section { padding: 8px 0 36px; scroll-margin-top: 16px; }
 .topbar nav a[aria-current="page"], .topbar nav a[aria-current="page"]:hover { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 7px; }
 
 .photos { padding-top: 36px; min-height: 62vh; }
-.sec-head h1, .album-head h2 { margin: 0; font: 700 25px var(--head); letter-spacing: -0.015em; }
+.sec-head h1 { margin: 0; font: 700 25px var(--head); letter-spacing: -0.015em; }
 .count { font: 400 14px var(--mono); color: var(--faint); white-space: nowrap; }
-.photo-intro { margin: 0 0 26px; max-width: 44em; color: var(--muted); }
+.photo-intro { margin: 0 0 8px; max-width: 44em; color: var(--muted); }
 
-/* shelf of album covers */
-.albums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 36px 28px; padding-top: 6px; }
-.album { display: block; color: var(--ink); }
-.album:hover { text-decoration: none; }
-.album-cover { position: relative; display: block; aspect-ratio: 100 / 64; margin-bottom: 14px; }
-/* two loose prints tucked behind the cover; they fan out a little on hover */
-.album-cover::before, .album-cover::after { content: ""; position: absolute; inset: 0; background: var(--panel); border: 1px solid #C9CFD3; transition: transform .3s cubic-bezier(.22, .8, .24, 1); }
-.album-cover::before { transform: rotate(-3deg); }
-.album-cover::after { transform: rotate(2.2deg); }
-.album:hover .album-cover::before, .album:focus-visible .album-cover::before { transform: rotate(-4.6deg) translate(-3px, 1px); }
-.album:hover .album-cover::after, .album:focus-visible .album-cover::after { transform: rotate(3.8deg) translate(3px, 1px); }
-.album-face { position: absolute; inset: 0; z-index: 1; overflow: hidden; background: var(--panel); border: 1px solid #C9CFD3; transition: border-color .15s; }
-.album:hover .album-face, .album:focus-visible .album-face { border-color: var(--accent); }
-.album-face img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.album-title { display: block; font: 700 18.5px/1.3 var(--head); letter-spacing: -0.01em; }
-.album-meta { display: block; margin-top: 2px; font: 400 13.5px var(--mono); color: var(--faint); }
+/* one conference or event */
+.event { padding: 26px 0 30px; border-bottom: 1px solid var(--line); scroll-margin-top: 12px; }
+.event:last-child { border-bottom: 0; }
+.event-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 16px; flex-wrap: wrap; margin-bottom: 12px; }
+.event-head h2 { margin: 0; font: 700 21px/1.3 var(--head); letter-spacing: -0.012em; }
+.event-note { margin: -6px 0 14px; max-width: 44em; color: var(--muted); }
+.event.soon { padding: 16px 0; }
+.event.soon .event-head { margin-bottom: 0; }
+.event.soon h2 { color: var(--faint); }
 
-/* hovering a cover "detects" it, like the links in the top bar */
-.album-cover .det { position: absolute; z-index: 2; left: -1px; top: -15px; padding: 0 4px; font: 500 10.5px/14px var(--mono); color: #fff; background: var(--accent); border-radius: 2px; opacity: 0; transition: opacity .18s; pointer-events: none; }
-.album:hover .det, .album:focus-visible .det { opacity: 1; }
-@media (hover: none) { .album-cover .det { display: none; } }
+.photo { margin: 0; min-width: 0; }
+.photo button { display: block; width: 100%; padding: 0; border: 0; background: var(--thumb); cursor: zoom-in; overflow: hidden; }
+.photo img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .3s cubic-bezier(.22, .8, .24, 1); }
+.photo button:hover img { transform: scale(1.03); }
+.photo figcaption { margin-top: 6px; font-size: 15px; line-height: 1.4; color: var(--muted); }
 
-/* line drawings on covers and empty frames (same palette as the hero clips) */
-.cover-art { display: block; width: 100%; height: 100%; }
+/* the two or three photos on top: one row, each keeps its own shape (--r = width / height, set once
+   the file has loaded), all the same height */
+.feat { display: flex; gap: 14px; }
+.feat .photo { flex: var(--r, 1.5) 1 0; max-width: calc(420px * var(--r, 1.5)); }   /* never taller than 420px, never cropped */
+.feat .photo button { aspect-ratio: var(--r, 1.5); }
+
+/* the rest, folded until asked for */
+.rest { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; margin-top: 14px; animation: unfold .32s cubic-bezier(.22, .8, .24, 1); }
+.rest[hidden] { display: none; }
+.rest .photo button { aspect-ratio: 4 / 3; }
+@keyframes unfold { from { opacity: 0; transform: translateY(-8px); } }
+.fold { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; padding: 4px 0; border: 0; background: none; color: var(--accent); font: 600 16.5px var(--body); cursor: pointer; }
+.fold:hover { text-decoration: underline; }
+.fold::after { content: ""; width: 7px; height: 7px; margin-top: -4px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); transition: transform .2s; }
+.fold[aria-expanded="true"]::after { margin-top: 4px; transform: rotate(-135deg); }
+
+/* empty frames with line drawings (same palette as the hero clips) until an event has photos */
+.feat.empty .photo { flex: 1 1 0; max-width: 300px; }
+.cover-art { display: block; width: 100%; height: auto; aspect-ratio: 100 / 64; border: 1px dashed #C3C9CE; background: var(--panel); opacity: .6; }
 .cover-art .ln { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .cover-art .ln.soft { stroke: #B9C0CB; stroke-width: 1.2; }
 .cover-art .sheet { fill: #fff; stroke: var(--ink); stroke-width: 1.4; }
 .cover-art .bar { fill: var(--accent); opacity: .85; }
 .cover-art .fig { fill: #FFF0B3; }
 .cover-art .head-s { fill: var(--panel); stroke: var(--ink); stroke-width: 1.4; }
-.cover-art .play, .cover-art .note { fill: #E5533D; }
+.cover-art .play { fill: #E5533D; }
 .cover-art .leaf { fill: #B9CFAE; stroke: var(--ink); stroke-width: 1.2; }
 .cover-art .mug { fill: #fff; stroke: var(--ink); stroke-width: 1.3; stroke-linejoin: round; }
 .cover-art .sun { fill: #FFD98A; }
 .cover-art .mtn { fill: #DCE3EC; }
 .cover-art .cloud { fill: #fff; stroke: #B9C0CB; stroke-width: 1; }
-.cover-art .wood { fill: #E8DCC4; stroke: var(--ink); stroke-width: 1.4; }
-.cover-art .wood-in { fill: #E8DCC4; }
-.cover-art .hole { fill: var(--ink); }
-.cover-art .neck { fill: none; stroke: #C98E6A; stroke-width: 4.5; stroke-linecap: round; }
-
-/* an opened album */
-.back { display: inline-block; margin-bottom: 14px; font-size: 16px; font-weight: 600; }
-.album-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid #CCD1D4; }
-.album-view[hidden], #shelf[hidden] { display: none; }
-.photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 22px 20px; }
-.photo { margin: 0; }
-.photo button { display: block; width: 100%; padding: 0; border: 0; background: var(--thumb); cursor: zoom-in; aspect-ratio: 4 / 3; overflow: hidden; }
-.photo img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .3s cubic-bezier(.22, .8, .24, 1); }
-.photo button:hover img { transform: scale(1.03); }
-.photo figcaption { margin-top: 6px; font-size: 15px; line-height: 1.4; color: var(--muted); }
-.photo.empty .cover-art { height: auto; aspect-ratio: 100 / 64; border: 1px dashed #C3C9CE; background: var(--panel); opacity: .6; }
-.photo.empty figcaption { font: 400 13px var(--mono); color: var(--faint); }
 
 /* full-size viewer */
 .lightbox { width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgba(16, 19, 22, .93); color: #fff; }
@@ -502,23 +496,34 @@ section { padding: 8px 0 36px; scroll-margin-top: 16px; }
 .lb-prev { left: 16px; top: calc(50% - 23px); }
 .lb-next { right: 16px; top: calc(50% - 23px); }
 
-@media (max-width: 1000px) { .albums { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.lightbox.single .lb-nav { display: none; }
+
 @media (max-width: 680px) {
     .photos { padding-top: 22px; }
-    .photos .sec-head, .album-head { flex-direction: row; align-items: flex-end; }
-    .albums { gap: 28px 18px; }
-    .album-title { font-size: 17px; }
-    .photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
+    .photos .sec-head { flex-direction: row; align-items: flex-end; }
+    .event { padding: 20px 0 24px; }
+    .event.soon { padding: 13px 0; }
+    .event-head h2 { font-size: 19px; }
+    /* three photos side by side would be thumbnails on a phone: the row becomes a strip you swipe */
+    .feat { gap: 8px; margin: 0 -16px; padding: 0 16px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 16px; scrollbar-width: none; }
+    .feat::-webkit-scrollbar { display: none; }
+    .feat .photo { flex: 0 0 auto; width: min(calc(200px * var(--r, 1.5)), 84vw); max-width: none; scroll-snap-align: start; }
+    .feat .photo button { aspect-ratio: auto; height: 200px; max-height: none; }
+    .feat .photo figcaption { font-size: 14px; }
+    .feat.empty { gap: 6px; overflow: visible; }
+    .feat.empty .photo { flex: 1 1 0; width: auto; }
+    .rest { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .rest .photo button { aspect-ratio: 1; }
     .lightbox figure { max-width: 100vw; }
     .lb-prev, .lb-next { top: auto; bottom: 16px; }
 }
-@media (prefers-reduced-motion: reduce) { .album-cover::before, .album-cover::after, .photo img { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .photo img, .fold::after { transition: none; } .rest { animation: none; } }
 
 /* ---------- iOS weight fix ----------
    iOS WebKit can draw Google's variable fonts at their default (thin) instance and ignore
    font-weight. Setting the weight axis explicitly fixes it; static fonts ignore this. */
 body { font-variation-settings: "wght" 400; }
 b, strong { font-variation-settings: "wght" 700; }
-.label, .hero h1 .ko, .news li.latest time, .hero-art .hint, .agent-say, .album-cover .det { font-variation-settings: "wght" 500; }
-.topbar nav, .links, .ri, .more summary, .hero-art .name, .to-agent, .back { font-variation-settings: "wght" 600; }
-.brand, .hero h1, .status, .sec-head h2, .sec-head h1, .album-head h2, .album-title, .filters button.on, .pub h3, .venue, .venue i, .award, .sub, .keywords em { font-variation-settings: "wght" 700; }
+.label, .hero h1 .ko, .news li.latest time, .hero-art .hint, .agent-say { font-variation-settings: "wght" 500; }
+.topbar nav, .links, .ri, .more summary, .hero-art .name, .to-agent, .fold { font-variation-settings: "wght" 600; }
+.brand, .hero h1, .status, .sec-head h2, .sec-head h1, .event-head h2, .filters button.on, .pub h3, .venue, .venue i, .award, .sub, .keywords em { font-variation-settings: "wght" 700; }

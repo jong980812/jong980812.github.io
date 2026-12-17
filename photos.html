@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Jongseo Lee — photo albums from conferences, the lab, and life around research.">
+    <meta name="description" content="Jongseo Lee — photos from conferences and events.">
     <title>Photos | Jongseo Lee</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/style.css?v=20261216">
+    <link rel="stylesheet" href="assets/css/style.css?v=20261217">
 </head>
 <body>
 
@@ -30,32 +30,20 @@
     <section class="photos" id="photos">
         <div class="sec-head">
             <h1>Photos</h1>
-            <span class="count" id="album-count"></span>
+            <span class="count" id="event-count"></span>
         </div>
+        <p class="photo-intro">Conferences and events, newest first.</p>
 
-        <!-- Album shelf: one cover per album. Rendered from ALBUMS in the script below. -->
-        <div id="shelf">
-            <p class="photo-intro">Moments from conferences, the lab, and life around research.</p>
-            <div class="albums" id="albums"></div>
-        </div>
+        <!-- One block per conference or event: a row of two or three photos, the rest folded
+             under a "Show more" button. Rendered from EVENTS in the script below. -->
+        <div id="events"></div>
 
-        <!-- One album, opened from the shelf (photos.html#<album id>). -->
-        <div class="album-view" id="album-view" hidden>
-            <a class="back" href="#photos">← All albums</a>
-            <div class="album-head">
-                <h2 id="album-title"></h2>
-                <span class="count" id="album-meta"></span>
-            </div>
-            <p class="photo-intro" id="album-note"></p>
-            <div class="photo-grid" id="photo-grid"></div>
-        </div>
-
-        <noscript><p class="photo-intro">The albums need JavaScript to open. Photos are coming soon.</p></noscript>
+        <noscript><p class="photo-intro">The photos need JavaScript to show. They are coming soon.</p></noscript>
     </section>
 
 </main>
 
-<!-- Full-size viewer for a photo inside an album -->
+<!-- Full-size viewer for one photo of an event -->
 <dialog class="lightbox" id="lightbox" aria-label="Photo viewer">
     <button class="lb-close" type="button" data-lb="close" aria-label="Close">×</button>
     <button class="lb-nav lb-prev" type="button" data-lb="prev" aria-label="Previous photo">←</button>
@@ -75,120 +63,161 @@
 
 <script>
     // ============================================================================================
-    // ALBUMS — the only thing to edit when adding photos.
-    //   id     shows up in the link (photos.html#travel); keep it short and lowercase
-    //   title  name on the cover
-    //   note   one line under the title when the album is open
-    //   art    cover drawing used until the album has photos: 'poster' | 'desk' | 'hills' | 'guitar'
-    //   cover  optional image path; replaces the drawing
-    //   photos { src, caption } — put the files in assets/img/photos/<album id>/
-    // An album with no photos shows empty frames and "coming soon".
-    // The titles and notes below are placeholders.
+    // EVENTS — the only thing to edit when adding photos. Newest first.
+    //   id        shows up in the link (photos.html#iccv-2025); short, lowercase, no spaces
+    //   title     name of the conference or event
+    //   when      date, written like the News list ('2025.10')
+    //   where     optional place ('Honolulu, USA')
+    //   note      optional line under the title
+    //   photos    { src, thumb, caption } — src opens full size, thumb (optional, smaller file) is what the
+    //             page shows. For a folder of numbered files use shots(id, how many, captions):
+    //             assets/img/photos/<id>/01.jpg, 02.jpg, … (about 1800px) and …/<id>/thumbs/01.jpg, … (800px).
+    //   featured  optional; how many photos sit in the row on top (default 3, at most 4).
+    //             They are the FIRST ones in `photos`, so order the list with the best ones first.
+    //             Everything after them is folded under "Show N more photos".
+    // An event with no photos yet is a single "coming soon" line (the first three below are placeholders).
+    // Keep the list in step with the Photos panel of the 3D office (tpl-photos in that repo's index.html).
     // ============================================================================================
-    const ALBUMS = [
-        { id: 'conferences', title: 'Conferences', note: 'Posters, talks, and the people in between.', art: 'poster', photos: [] },
-        { id: 'lab',         title: 'Lab life',    note: 'Vision and Learning Lab, Kyung Hee University.', art: 'desk', photos: [] },
-        { id: 'travel',      title: 'Travel',      note: 'Places I got to see along the way.', art: 'hills', photos: [] },
-        { id: 'music',       title: 'Music',       note: 'Guitar, mostly.', art: 'guitar', photos: [] },
+    const shots = (id, n, captions = {}) => Array.from({ length: n }, (_, i) => {
+        const f = String(i + 1).padStart(2, '0');
+        return { src: `assets/img/photos/${id}/${f}.jpg`, thumb: `assets/img/photos/${id}/thumbs/${f}.jpg`, caption: captions[i + 1] };
+    });
+    const EVENTS = [
+        { id: 'neurips-2026', title: 'NeurIPS 2026', when: '2026.12', photos: [] },
+        { id: 'neurips-2025', title: 'NeurIPS 2025', when: '2025.12', photos: [] },
+        { id: 'iccv-2025',    title: 'ICCV 2025',    when: '2025.10', photos: [] },
+        { id: 'neurips-2023', title: 'NeurIPS 2023', when: '2023.12', where: 'New Orleans, USA',
+          photos: shots('neurips-2023', 14, { 1: 'CAST poster' }) },
     ];
 
     (function () {
-        // Cover drawings, in the same hand as the clips the Video Agent watches on the home page.
-        const ART = {
-            poster: '<line class="ln soft" x1="0" y1="56" x2="100" y2="56"/><path class="ln" d="M26 44 L22 56 M58 44 L62 56"/><rect class="sheet" x="18" y="10" width="48" height="34" rx="1.5"/><rect class="bar" x="23" y="15" width="38" height="5" rx="1"/><path class="ln soft" d="M23 26 H39 M23 31 H39 M23 36 H35"/><rect class="fig" x="45" y="25" width="16" height="13" rx="1"/><circle class="head-s" cx="80" cy="29" r="3.6"/><path class="ln" d="M80 33 V45 L76 56 M80 45 L84 56 M80 36 L70 30 M80 36 L85 42"/>',
-            desk: '<line class="ln soft" x1="0" y1="58" x2="100" y2="58"/><path class="ln" d="M10 44 H90 M16 44 V58 M84 44 V58"/><rect class="sheet" x="32" y="12" width="38" height="25" rx="2"/><path class="ln" d="M51 37 V44 M43 44 H59"/><path class="play" d="M47 19 L58 24.5 L47 30 Z"/><path class="ln" d="M17 44 V36"/><circle class="leaf" cx="17" cy="31" r="6"/><path class="mug" d="M76 36 H84 V44 H76 Z"/><path class="ln" d="M84 37.5 q5 2.5 0 5"/>',
-            hills: '<circle class="sun" cx="76" cy="16" r="7"/><path class="mtn" d="M0 52 L22 30 L36 42 L56 22 L78 46 L90 38 L100 46 V64 H0 Z"/><path class="cloud" d="M10 18 q3 -6 9 -3 q4 -5 9 0 q4 0 4 4 H10 Z"/><path class="ln" d="M41 15 q2.5 -3 5 0 q2.5 -3 5 0"/><line class="ln soft" x1="0" y1="56" x2="100" y2="56"/><path class="ln" d="M30 56 V47"/><circle class="leaf" cx="30" cy="43" r="5.5"/>',
-            guitar: '<line class="ln soft" x1="0" y1="58" x2="100" y2="58"/><path class="neck" d="M52 30 L80 9"/><path class="ln" d="M78 6 L84 11"/><circle class="wood" cx="36" cy="43" r="13"/><circle class="wood" cx="49" cy="32" r="9"/><circle class="wood-in" cx="36" cy="43" r="12.3"/><circle class="wood-in" cx="49" cy="32" r="8.3"/><circle class="hole" cx="43" cy="37" r="4"/><path class="ln" d="M28 47 L34 53"/><circle class="note" cx="74" cy="41" r="3"/><path class="ln" d="M77 41 V29 L84 27 V37"/><circle class="note" cx="81" cy="37" r="3"/>',
-        };
-        const svg = (art) => `<svg class="cover-art" viewBox="0 0 100 64" aria-hidden="true">${ART[art] || ART.hills}</svg>`;
-        const count = (n) => n ? `${n} photo${n > 1 ? 's' : ''}` : 'coming soon';
+        // Drawings for the empty frames, in the same hand as the clips the Video Agent watches on the home page.
+        const ART = [
+            '<line class="ln soft" x1="0" y1="56" x2="100" y2="56"/><path class="ln" d="M26 44 L22 56 M58 44 L62 56"/><rect class="sheet" x="18" y="10" width="48" height="34" rx="1.5"/><rect class="bar" x="23" y="15" width="38" height="5" rx="1"/><path class="ln soft" d="M23 26 H39 M23 31 H39 M23 36 H35"/><rect class="fig" x="45" y="25" width="16" height="13" rx="1"/><circle class="head-s" cx="80" cy="29" r="3.6"/><path class="ln" d="M80 33 V45 L76 56 M80 45 L84 56 M80 36 L70 30 M80 36 L85 42"/>',
+            '<line class="ln soft" x1="0" y1="58" x2="100" y2="58"/><path class="ln" d="M10 44 H90 M16 44 V58 M84 44 V58"/><rect class="sheet" x="32" y="12" width="38" height="25" rx="2"/><path class="ln" d="M51 37 V44 M43 44 H59"/><path class="play" d="M47 19 L58 24.5 L47 30 Z"/><path class="ln" d="M17 44 V36"/><circle class="leaf" cx="17" cy="31" r="6"/><path class="mug" d="M76 36 H84 V44 H76 Z"/><path class="ln" d="M84 37.5 q5 2.5 0 5"/>',
+            '<circle class="sun" cx="76" cy="16" r="7"/><path class="mtn" d="M0 52 L22 30 L36 42 L56 22 L78 46 L90 38 L100 46 V64 H0 Z"/><path class="cloud" d="M10 18 q3 -6 9 -3 q4 -5 9 0 q4 0 4 4 H10 Z"/><path class="ln" d="M41 15 q2.5 -3 5 0 q2.5 -3 5 0"/><line class="ln soft" x1="0" y1="56" x2="100" y2="56"/><path class="ln" d="M30 56 V47"/><circle class="leaf" cx="30" cy="43" r="5.5"/>',
+        ];
+        const plural = (n) => `${n} photo${n > 1 ? 's' : ''}`;
         const $ = (id) => document.getElementById(id);
         const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+        const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-        const shelf = $('shelf'), view = $('album-view'), grid = $('photo-grid');
-        $('album-count').textContent = `${ALBUMS.length} albums`;
+        $('event-count').textContent = `${EVENTS.length} event${EVENTS.length > 1 ? 's' : ''}`;
 
-        for (const a of ALBUMS) {
-            const card = el('a', 'album');
-            card.href = `#${a.id}`;
-            const cover = el('span', 'album-cover');
-            const det = el('span', 'det', `album ${(0.98 - ALBUMS.indexOf(a) * 0.01).toFixed(2)}`);
-            det.setAttribute('aria-hidden', 'true');
-            const face = el('span', 'album-face');
-            if (a.cover || a.photos[0]) {
-                const img = el('img');
-                img.src = a.cover || a.photos[0].src;
-                img.alt = '';
-                img.loading = 'lazy';
-                face.append(img);
+        // One photo: a button that opens the full-size viewer on that photo.
+        function photo(ev, i, justified) {
+            const p = ev.photos[i];
+            const fig = el('figure', 'photo');
+            const btn = el('button');
+            btn.type = 'button';
+            btn.setAttribute('aria-label', `Open photo ${i + 1} of ${ev.photos.length}${p.caption ? ': ' + p.caption : ''}`);
+            btn.addEventListener('click', () => zoom(ev, i));
+            const img = el('img');
+            img.alt = p.caption || '';
+            img.loading = 'lazy';
+            if (justified) {
+                // The row on top keeps each photo's own shape: wide ones get more room, tall ones less,
+                // and they all end up the same height. The shape is only known once the file has loaded.
+                const fit = () => { if (img.naturalWidth) fig.style.setProperty('--r', Math.min(2.2, Math.max(0.62, img.naturalWidth / img.naturalHeight)).toFixed(3)); };
+                img.addEventListener('load', fit);
+                img.src = p.thumb || p.src;
+                fit();
             } else {
-                face.innerHTML = svg(a.art);
+                img.src = p.thumb || p.src;
             }
-            cover.append(face, det);
-            card.append(cover, el('span', 'album-title', a.title), el('span', 'album-meta', count(a.photos.length)));
-            $('albums').append(card);
+            btn.append(img);
+            fig.append(btn);
+            if (justified && p.caption) fig.append(el('figcaption', '', p.caption));
+            return fig;
         }
 
-        let open = null;
-        function show() {
-            open = ALBUMS.find((a) => a.id === location.hash.slice(1)) || null;
-            shelf.hidden = !!open;
-            view.hidden = !open;
-            document.title = open ? `${open.title} · Photos | Jongseo Lee` : 'Photos | Jongseo Lee';
-            if (!open) return;
-            $('album-title').textContent = open.title;
-            $('album-meta').textContent = count(open.photos.length);
-            $('album-note').textContent = open.note || '';
-            grid.replaceChildren();
-            if (open.photos.length) {
-                open.photos.forEach((p, i) => {
-                    const fig = el('figure', 'photo');
-                    const btn = el('button');
+        const anyPhotos = EVENTS.some((ev) => ev.photos.length);
+        const toggles = {};
+        for (const ev of EVENTS) {
+            const n = ev.photos.length;
+            const box = el('article', 'event');
+            box.id = ev.id;
+
+            const head = el('header', 'event-head');
+            head.append(el('h2', '', ev.title), el('span', 'count', [ev.where, ev.when, n ? plural(n) : 'coming soon'].filter(Boolean).join(' · ')));
+            box.append(head);
+            if (ev.note) box.append(el('p', 'event-note', ev.note));
+
+            const feat = el('div', 'feat');
+            if (n) {
+                const k = Math.min(n, Math.max(1, Math.min(4, ev.featured || 3)));
+                feat.dataset.n = k;
+                for (let i = 0; i < k; i++) feat.append(photo(ev, i, true));
+                box.append(feat);
+                if (n > k) {
+                    const rest = el('div', 'rest');
+                    rest.id = `${ev.id}-rest`;
+                    rest.hidden = true;
+                    for (let i = k; i < n; i++) rest.append(photo(ev, i, false));
+                    const btn = el('button', 'fold');
                     btn.type = 'button';
-                    btn.setAttribute('aria-label', `Open photo ${i + 1}${p.caption ? ': ' + p.caption : ''}`);
-                    btn.addEventListener('click', () => zoom(i));
-                    const img = el('img');
-                    img.src = p.src;
-                    img.alt = p.caption || '';
-                    img.loading = 'lazy';
-                    btn.append(img);
-                    fig.append(btn);
-                    if (p.caption) fig.append(el('figcaption', '', p.caption));
-                    grid.append(fig);
-                });
-            } else {
-                for (let i = 1; i <= 6; i++) {   // empty frames until the photos arrive
-                    const fig = el('figure', 'photo empty');
-                    fig.innerHTML = svg(open.art);
-                    fig.append(el('figcaption', '', `photo ${String(i).padStart(2, '0')} · coming soon`));
-                    grid.append(fig);
+                    btn.setAttribute('aria-controls', rest.id);
+                    const set = (open, byUser) => {
+                        rest.hidden = !open;
+                        btn.setAttribute('aria-expanded', open);
+                        btn.textContent = open ? 'Show fewer' : `Show ${n - k} more ${n - k > 1 ? 'photos' : 'photo'}`;
+                        // folding a long event back up should not leave you stranded further down the page
+                        if (byUser && !open && box.getBoundingClientRect().top < 0) box.scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
+                    };
+                    btn.addEventListener('click', () => set(rest.hidden, true));
+                    set(false);
+                    toggles[ev.id] = set;
+                    box.append(rest, btn);
                 }
+            } else if (anyPhotos) {
+                box.classList.add('soon');   // other events have photos: this one is just its title line
+            } else {
+                feat.dataset.n = 3;
+                feat.classList.add('empty');
+                ART.forEach((_, i) => {   // empty frames until the photos arrive; each event starts on a different drawing
+                    const fig = el('figure', 'photo');
+                    fig.innerHTML = `<svg class="cover-art" viewBox="0 0 100 64" aria-hidden="true">${ART[(i + EVENTS.indexOf(ev)) % ART.length]}</svg>`;
+                    feat.append(fig);
+                });
+                box.append(feat);
             }
-            scrollTo(0, 0);
+            $('events').append(box);
         }
-        addEventListener('hashchange', show);
-        show();
 
-        // Lightbox: arrows or the on-screen buttons step through the open album.
-        const box = $('lightbox'), boxImg = $('lb-img'), boxCap = $('lb-cap');
-        let at = 0;
-        function zoom(i) {
-            const n = open.photos.length;
-            at = (i + n) % n;
-            boxImg.src = open.photos[at].src;
-            boxImg.alt = open.photos[at].caption || '';
-            boxCap.textContent = `${open.photos[at].caption || ''}${open.photos[at].caption ? ' · ' : ''}${at + 1} / ${n}`;
-            if (!box.open) box.showModal();
+        // photos.html#<event id> jumps to that event and unfolds it.
+        function jump() {
+            const box = EVENTS.some((e) => e.id === location.hash.slice(1)) && $(location.hash.slice(1));
+            if (!box) return;
+            toggles[box.id]?.(true);
+            box.scrollIntoView();
         }
-        box.addEventListener('click', (e) => {
+        addEventListener('hashchange', jump);
+        jump();
+
+        // Full-size viewer: arrows or the on-screen buttons step through every photo of the event,
+        // folded ones included.
+        const lb = $('lightbox'), lbImg = $('lb-img'), lbCap = $('lb-cap');
+        let cur = null, at = 0;
+        function zoom(ev, i) {
+            cur = ev;
+            const n = ev.photos.length;
+            at = (i + n) % n;
+            const p = ev.photos[at];
+            lbImg.src = p.src;
+            lbImg.alt = p.caption || '';
+            lbCap.textContent = [p.caption, `${ev.title} · ${at + 1} / ${n}`].filter(Boolean).join(' — ');
+            lb.classList.toggle('single', n < 2);
+            if (!lb.open) lb.showModal();
+        }
+        lb.addEventListener('click', (e) => {
             const act = e.target.closest('[data-lb]')?.dataset.lb;
-            if (act === 'prev') zoom(at - 1);
-            else if (act === 'next') zoom(at + 1);
-            else if (act === 'close' || e.target === box) box.close();
+            if (act === 'prev') zoom(cur, at - 1);
+            else if (act === 'next') zoom(cur, at + 1);
+            else if (act === 'close' || e.target === lb) lb.close();
         });
-        box.addEventListener('keydown', (e) => {
-            if (e.key === 'ArrowLeft') zoom(at - 1);
-            if (e.key === 'ArrowRight') zoom(at + 1);
+        lb.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') zoom(cur, at - 1);
+            if (e.key === 'ArrowRight') zoom(cur, at + 1);
         });
     })();
 </script>
