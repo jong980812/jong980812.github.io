@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/style.css?v=20261218">
+    <link rel="stylesheet" href="assets/css/style.css?v=20261219">
 </head>
 <body>
 
@@ -68,7 +68,7 @@
     //   title     name of the conference or event
     //   when      date, written like the News list ('2025.10')
     //   where     optional place ('Honolulu, USA')
-    //   icon      optional emoji for what the city is known for (New Orleans: jazz), shown before the place
+    //   icon      optional emoji for what the city is known for (New Orleans: jazz), shown large before the place
     //   top       true for a top international conference (NeurIPS, CVPR, ICCV, …): adds the badge
     //   note      optional line under the title
     //   photos    { src, thumb, caption } — src opens full size, thumb (optional, smaller file) is what the
@@ -153,9 +153,14 @@
             const head = el('header', 'event-head');
             const name = el('div', 'event-name');
             name.append(el('h2', '', ev.title));
+            if (ev.where) {   // the city sits right after the name, its emoji large
+                const city = el('span', 'city');
+                if (ev.icon) { const ic = el('span', 'city-icon', ev.icon); ic.setAttribute('aria-hidden', 'true'); city.append(ic); }
+                city.append(ev.where);
+                name.append(city);
+            }
             if (ev.top) name.append(el('span', 'tier', 'Top international conference'));
-            const place = ev.where && (ev.icon ? `${ev.icon} ${ev.where}` : ev.where);
-            head.append(name, el('span', 'count', [place, ev.when, n ? plural(n) : 'coming soon'].filter(Boolean).join(' · ')));
+            head.append(name, el('span', 'count', [ev.when, n ? plural(n) : 'coming soon'].filter(Boolean).join(' · ')));
             box.append(head);
             if (ev.note) box.append(el('p', 'event-note', ev.note));
 
